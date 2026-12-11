@@ -1,0 +1,13 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local environment & logs
+.env
+.env.local
+*.log
+
+# Accidental duplicate downloads
+docs/gemini-code-*.md

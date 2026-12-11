@@ -1,0 +1,19 @@
+{
+  "name": "The MedXAI Guide",
+  "short_name": "MedXAI Guide",
+  "description": "A progressive, offline-capable Noob to AI Adept micro-LMS by MedXAI.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0B3D3E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
