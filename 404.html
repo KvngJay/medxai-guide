@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B3D3E" />
+  <title>Page not found — The MedXAI Guide</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="preload" href="./assets/fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('medxai-theme');
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+</head>
+<body>
+  <main class="app-main" style="min-height: 100dvh; justify-content: center;">
+    <section aria-labelledby="notFoundTitle" style="max-width: 52ch;">
+      <p class="muted tabular" style="margin-bottom: 12px; font-weight: 600;">Error 404</p>
+      <h1 id="notFoundTitle" style="font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.08; margin-bottom: 16px;">
+        This page is not in the guide.
+      </h1>
+      <p class="muted" style="font-size: 1.05rem; margin-bottom: 28px;">
+        The link you followed may have moved or been mistyped. All 44 lessons, the 53-term glossary, and your saved progress live on the main course page.
+      </p>
+      <div class="hero-cta-row">
+        <a class="btn btn-primary" href="./index.html">Return to The MedXAI Guide →</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

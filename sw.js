@@ -5,13 +5,20 @@
  * to the cached 44-lesson shell when offline.
  */
 
-const CACHE_NAME = 'medxai-guide-shell-v15';
+const CACHE_NAME = 'medxai-guide-shell-v16';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './404.html',
   './manifest.json',
   './assets/icon.svg',
   './assets/dr-john-afam.jpg',
+  './assets/fonts/newsreader-normal-latin.woff2',
+  './assets/fonts/newsreader-italic-latin.woff2',
+  './assets/fonts/ibm-plex-sans-400-latin.woff2',
+  './assets/fonts/ibm-plex-sans-500-latin.woff2',
+  './assets/fonts/ibm-plex-sans-600-latin.woff2',
+  './assets/fonts/ibm-plex-sans-700-latin.woff2',
   './css/tokens.css',
   './css/styles.css',
   './js/config.js',

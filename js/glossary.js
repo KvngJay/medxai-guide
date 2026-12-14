@@ -613,13 +613,13 @@ export function renderGlossaryDirectory({ query = '', category = 'all', onJumpTo
       ([id, item]) => `
       <article class="glossary-card" data-glossary-id="${id}">
         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px;">
-          <h3 style="color:var(--text-heading); font-size:1.03rem;">${item.term}</h3>
-          <span class="eyebrow" style="font-size:0.65rem;">${item.category}</span>
+          <h3 style="font-size:1.18rem;">${item.term}</h3>
+          <span class="muted" style="font-size:0.8rem;">${item.category}</span>
         </div>
-        <p style="font-size:0.93rem;">${item.shortDef}</p>
+        <p style="font-size:0.95rem;">${item.shortDef}</p>
         <div class="glossary-analogy"><strong>Everyday picture:</strong> ${item.analogy}</div>
         <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
-          <span class="mono muted" style="font-size:0.73rem;">Introduced in Lesson ${item.introducedIn}</span>
+          <span class="tabular muted" style="font-size:0.8rem;">Introduced in Lesson ${item.introducedIn}</span>
         </div>
       </article>
     `

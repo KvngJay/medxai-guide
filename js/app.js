@@ -84,7 +84,10 @@ function switchView(viewId) {
   closeGlossaryPopover();
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === viewId));
   document.querySelectorAll('[data-view]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.view === viewId);
+    const isCurrent = btn.dataset.view === viewId;
+    btn.classList.toggle('active', isCurrent);
+    if (isCurrent) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
   closeMobileSidebar();
   setUiState({ activeView: viewId });
@@ -118,7 +121,10 @@ function openLesson(lessonId) {
   setUiState({ activeLessonId: lessonId, activeView: 'view-lesson' });
 
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-lesson'));
-  document.querySelectorAll('[data-view]').forEach((btn) => btn.classList.remove('active'));
+  document.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.classList.remove('active');
+    btn.removeAttribute('aria-current');
+  });
   closeMobileSidebar();
   window.scrollTo({ top: 0, behavior: 'instant' });
 
@@ -177,8 +183,9 @@ function renderSidebarAndIndex(state) {
               class="toc-lesson-btn ${done ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${unlocked ? '' : 'locked'}"
               type="button"
               data-open-lesson="${lesson.id}"
+              ${isCurrent ? 'aria-current="page"' : ''}
               ${unlocked ? '' : 'disabled'}
-              ${guestLocked ? 'title="Sign in free (no password) to unlock Lesson 10+"' : ''}
+              ${guestLocked ? 'title="Sign in free (no password) to continue to Lesson 10+"' : ''}
             >
               <span class="toc-lesson-marker">${marker}</span>
               <span>${lesson.title}</span>
@@ -246,7 +253,7 @@ function renderSidebarAndIndex(state) {
                 <span class="syllabus-lesson-num">${done ? '✓' : unlocked && !guestLocked ? lesson.id : LOCK_SVG}</span>
                 <span>${lesson.title}</span>
               </span>
-              <span class="mono muted" style="font-size:0.72rem;">${statusLabel}</span>
+              <span class="tabular muted" style="font-size:0.8rem;">${statusLabel}</span>
             </button>
           `;
         })
@@ -324,7 +331,7 @@ function renderStatsAndAccount(state) {
   const accountActions = document.getElementById('accountBoxActions');
 
   if (!state.isAnonymous) {
-    subtitle.textContent = `${state.displayName}${state.email ? ` · ${state.email}` : ''} (Synced)`;
+    subtitle.textContent = `${state.displayName}${state.email ? ` (${state.email})` : ''} — synced`;
     if (state.promptBook?.url) {
       promptSlot.classList.add('unlocked');
       promptSlot.innerHTML = `
@@ -335,12 +342,12 @@ function renderStatsAndAccount(state) {
           </svg>
           <span>${state.promptBook.title || '600+ AI Prompt Book'}</span>
         </span>
-        <span class="sidebar-resource-tag" style="color:var(--brand-coral);">Open →</span>
+        <span class="sidebar-resource-tag">Open →</span>
       `;
       promptSlot.onclick = () => window.open(state.promptBook.url, '_blank', 'noopener,noreferrer');
 
-      accountDesc.textContent = `Signed in as ${state.displayName}${state.email ? ` (${state.email})` : ''}. Your progress syncs across devices and your 600+ AI Prompt Book is unlocked.`;
-      accountActions.innerHTML = `<a class="btn btn-coral" href="${state.promptBook.url}" target="_blank" rel="noopener noreferrer">Open 600+ AI Prompt Book →</a>`;
+      accountDesc.textContent = `Signed in as ${state.displayName}${state.email ? ` (${state.email})` : ''}. Your progress syncs across devices and your 600+ AI Prompt Book is ready.`;
+      accountActions.innerHTML = `<a class="btn btn-primary" href="${state.promptBook.url}" target="_blank" rel="noopener noreferrer">Open 600+ AI Prompt Book →</a>`;
     } else {
       promptSlot.classList.add('unlocked');
       promptSlot.innerHTML = `
@@ -351,19 +358,19 @@ function renderStatsAndAccount(state) {
           </svg>
           <span>600+ AI Prompt Book</span>
         </span>
-        <span class="sidebar-resource-tag" style="color:var(--status-success);">Unlocked</span>
+        <span class="sidebar-resource-tag">Ready</span>
       `;
       promptSlot.onclick = () => {
         switchView('view-profile');
         showToast('Seed Firestore rewards/promptBook to link your live Prompt Book URL.');
       };
       accountDesc.textContent = `Signed in as ${state.displayName}${state.email ? ` (${state.email})` : ''}. Cloud sync is active across devices.`;
-      accountActions.innerHTML = `<span class="mono muted" style="font-size:0.8rem;">Account synced (no password)</span>`;
+      accountActions.innerHTML = `<span class="muted" style="font-size:0.86rem;">Account synced (no password)</span>`;
     }
   } else {
     subtitle.textContent = state.offline
-      ? 'Guest session · Local cache active (connect online for Firebase sync)'
-      : 'Guest session · Silent anonymous Firebase sync active (free sign-in required after Lesson 9)';
+      ? 'Guest session — local cache active (connect online for cloud sync).'
+      : 'Guest session — anonymous cloud sync active (free sign-in required after Lesson 9).';
     promptSlot.onclick = () => openUpgradeModal({ hardLock: false, milestone: 3 });
   }
 
@@ -400,12 +407,12 @@ function renderStatsAndAccount(state) {
 
   if (capstonePassed && !reviewDone) {
     if (gradDesc) {
-      gradDesc.innerHTML = `<strong>Step 1 complete!</strong> You passed the Final Scenario Check. Complete a quick 60-second review (1 short 2-sentence reflection required) to unlock your white-and-gold certificate in <strong>Practical AI and Building Fundamentals</strong>.`;
+      gradDesc.innerHTML = `<strong>Step 1 complete.</strong> You passed the Final Scenario Check. Write a brief review (one 2-sentence reflection required) to claim your certificate in <strong>Practical AI and Building Fundamentals</strong>.`;
     }
     if (reviewBtn) {
       reviewBtn.classList.remove('hidden');
       reviewBtn.disabled = false;
-      reviewBtn.textContent = 'Step 2: Complete Review to Unlock Certificate →';
+      reviewBtn.textContent = 'Step 2: Write review to claim certificate →';
     }
     if (certIdEl) certIdEl.classList.add('hidden');
     if (previewWrap) previewWrap.classList.add('hidden');
@@ -417,7 +424,7 @@ function renderStatsAndAccount(state) {
       certIdEl.classList.remove('hidden');
     }
     if (gradDesc) {
-      gradDesc.innerHTML = `<strong>Certificate Unlocked!</strong> Your certificate in <strong>Practical AI and Building Fundamentals</strong> is ready below—download the high-res PNG, add it to your LinkedIn profile, or share it on WhatsApp.`;
+      gradDesc.innerHTML = `<strong>Certificate ready.</strong> Your certificate in <strong>Practical AI and Building Fundamentals</strong> is ready below—download the high-res PNG, add it to LinkedIn, or share it on WhatsApp.`;
     }
     if (reviewBtn) reviewBtn.classList.add('hidden');
     if (shareBtn) shareBtn.classList.remove('hidden');
@@ -463,9 +470,9 @@ async function loadHallOfFame(mode = 'all-time') {
       const xpVal = mode === 'weekly' ? entry.weeklyXp || 0 : entry.xp || 0;
       return `
         <div class="leaderboard-row ${isMe ? 'is-me' : ''}">
-          <span class="mono" style="min-width:34px; font-weight:700; color:var(--brand-coral);">#${rank}</span>
+          <span class="tabular accent-text" style="min-width:34px; font-weight:700;">#${rank}</span>
           <span style="flex:1; font-weight:600;">${entry.displayName || 'Learner'}${isMe ? ' (You)' : ''}</span>
-          <span class="mono" style="font-weight:700;">${xpVal} XP</span>
+          <span class="tabular" style="font-weight:700;">${xpVal} XP</span>
         </div>
       `;
     })
@@ -501,22 +508,22 @@ function openUpgradeModal({ hardLock = false, milestone = 3 } = {}) {
   document.getElementById('upgradeFeedback').classList.add('hidden');
 
   if (hardLock) {
-    eyebrow.textContent = 'Lesson 9 complete · Free sign-in required';
-    title.textContent = 'Save Your Progress to Unlock Lesson 10+';
+    eyebrow.textContent = 'Lesson 9 complete, free sign-in required';
+    title.textContent = 'Save your progress to continue to Lesson 10+';
     body.innerHTML =
-      'You finished all 9 free guest lessons! Sign in free with Google or a 1-click email link (<strong>no password needed</strong>) to unlock Lesson 10 through Graduation and get the <strong>600+ AI Prompt Book</strong>.';
+      'You finished all 9 free guest lessons. Sign in free with Google or a 1-click email link (<strong>no password needed</strong>) to continue through Lesson 44 and open the <strong>600+ AI Prompt Book</strong>.';
     guestBtn.classList.add('hidden');
   } else if (milestone === 6) {
-    eyebrow.textContent = 'Lesson 6 milestone · No password needed';
-    title.textContent = 'Save Your 6-Lesson Streak & Unlock the 600+ Prompt Book';
+    eyebrow.textContent = 'Lesson 6 milestone, no password needed';
+    title.textContent = 'Save your 6-lesson streak and get the 600+ Prompt Book';
     body.innerHTML =
-      'You are making real momentum. Sign in free with Google or a 1-click email link (<strong>no password</strong>) so your progress stays safe across devices before Lesson 10 locks.';
+      'Sign in free with Google or a 1-click email link (<strong>no password</strong>) so your progress stays safe across devices before Lesson 10.';
     guestBtn.classList.remove('hidden');
   } else {
-    eyebrow.textContent = 'Lesson 3 milestone · No password needed';
-    title.textContent = 'Save Your Progress & Unlock the 600+ Prompt Book';
+    eyebrow.textContent = 'Lesson 3 milestone, no password needed';
+    title.textContent = 'Save your progress and get the 600+ Prompt Book';
     body.innerHTML =
-      'Sign in free with Google or a 1-click email link (<strong>no password to remember</strong>) to sync your progress across devices and reveal the <strong>600+ AI Prompt Book</strong>.';
+      'Sign in free with Google or a 1-click email link (<strong>no password to remember</strong>) to sync your progress across devices and open the <strong>600+ AI Prompt Book</strong>.';
     guestBtn.classList.remove('hidden');
   }
 

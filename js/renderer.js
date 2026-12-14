@@ -23,7 +23,7 @@ export function renderLessonView(lesson, callbacks = {}) {
 
   // Header metadata
   document.getElementById('lessonSectionBadge').textContent =
-    `${lesson.sectionRoman} · Lesson ${lesson.id}${lesson.edition ? ` · ${lesson.edition}` : ''}`;
+    `${lesson.sectionRoman}, Lesson ${lesson.id}${lesson.edition ? ` (${lesson.edition})` : ''}`;
 
   const optBadge = document.getElementById('lessonOptionalBadge');
   optBadge.classList.toggle('hidden', !lesson.optional);
@@ -130,21 +130,21 @@ function renderStepperTabs(block) {
   const paint = () => {
     const cur = steps[active] || {};
     el.innerHTML = `
-      ${block.title ? `<div class="eyebrow" style="margin-bottom:10px;">${esc(block.title)}</div>` : ''}
+      ${block.title ? `<div class="block-kicker">${esc(block.title)}</div>` : ''}
       <div class="tab-strip" role="tablist">
         ${steps
           .map(
             (s, i) => `
           <button type="button" class="tab-btn ${i === active ? 'active' : ''}" data-step-idx="${i}" role="tab" aria-selected="${i === active}">
-            <span class="mono" style="margin-right:4px; opacity:0.75;">${i + 1}</span> ${esc(s.label)}
+            <span class="tabular" style="margin-right:4px; opacity:0.8;">${i + 1}.</span> ${esc(s.label)}
           </button>
         `
           )
           .join('')}
       </div>
       <div class="stepper-panel">
-        <h3 style="color:var(--text-heading); font-size:1.05rem; margin-bottom:6px;">${esc(cur.title)}</h3>
-        <p style="font-size:0.95rem;">${esc(cur.body)}</p>
+        <h3 class="block-heading">${esc(cur.title)}</h3>
+        <p style="font-size:0.96rem;">${esc(cur.body)}</p>
         ${cur.example ? `<div class="glossary-analogy" style="margin-top:12px;">${esc(cur.example)}</div>` : ''}
       </div>
     `;
@@ -170,7 +170,7 @@ function renderRoadmapTabs(block) {
   const paint = () => {
     const cur = stages[active] || {};
     el.innerHTML = `
-      <div class="eyebrow" style="margin-bottom:10px;">4-Stage Progression</div>
+      <div class="block-kicker">4-stage progression</div>
       <div class="tab-strip" role="tablist">
         ${stages
           .map(
@@ -183,9 +183,9 @@ function renderRoadmapTabs(block) {
           .join('')}
       </div>
       <div>
-        <h3 style="color:var(--text-heading); font-size:1.08rem; margin-bottom:6px;">${esc(cur.title)}</h3>
-        <p class="muted" style="font-size:0.94rem; margin-bottom:12px;">${esc(cur.summary)}</p>
-        <ul style="padding-left:20px; display:flex; flex-direction:column; gap:6px; font-size:0.93rem;">
+        <h3 class="block-heading">${esc(cur.title)}</h3>
+        <p class="muted" style="font-size:0.95rem; margin-bottom:12px;">${esc(cur.summary)}</p>
+        <ul style="padding-left:20px; display:flex; flex-direction:column; gap:6px; font-size:0.94rem;">
           ${(cur.steps || []).map((s) => `<li>${esc(s.text)}</li>`).join('')}
         </ul>
       </div>
@@ -207,19 +207,19 @@ function renderMythBuster(block) {
   const el = document.createElement('section');
   el.className = 'block-card';
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:12px;">${esc(block.title || 'Myth vs. Reality')}</div>
+    <h3 class="block-heading" style="margin-bottom:14px;">${esc(block.title || 'Myth vs. Reality')}</h3>
     <div style="display:flex; flex-direction:column; gap:12px;">
       ${(block.items || [])
         .map(
           (item) => `
         <div class="compare-grid">
           <div class="compare-panel is-before">
-            <div class="mono" style="font-size:0.68rem; color:var(--status-danger); margin-bottom:4px; text-transform:uppercase;">Myth</div>
-            <p style="font-size:0.91rem;">${esc(item.myth)}</p>
+            <div class="compare-label is-before">Myth</div>
+            <p style="font-size:0.93rem;">${esc(item.myth)}</p>
           </div>
           <div class="compare-panel is-after">
-            <div class="mono" style="font-size:0.68rem; color:var(--status-success); margin-bottom:4px; text-transform:uppercase;">Reality</div>
-            <p style="font-size:0.91rem;">${esc(item.reality)}</p>
+            <div class="compare-label is-after">Reality</div>
+            <p style="font-size:0.93rem;">${esc(item.reality)}</p>
           </div>
         </div>
       `
@@ -234,15 +234,15 @@ function renderBeforeAfter(block) {
   const el = document.createElement('section');
   el.className = 'block-card';
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:12px;">${esc(block.label || 'Before & After')}</div>
+    <h3 class="block-heading" style="margin-bottom:14px;">${esc(block.label || 'Before and after')}</h3>
     <div class="compare-grid">
       <div class="compare-panel is-before">
-        <div class="mono" style="font-size:0.68rem; color:var(--status-danger); margin-bottom:5px; text-transform:uppercase;">Before</div>
-        <p style="font-size:0.92rem;">${esc(block.before)}</p>
+        <div class="compare-label is-before">Before</div>
+        <p style="font-size:0.94rem;">${esc(block.before)}</p>
       </div>
       <div class="compare-panel is-after">
-        <div class="mono" style="font-size:0.68rem; color:var(--status-success); margin-bottom:5px; text-transform:uppercase;">After</div>
-        <p style="font-size:0.92rem;">${esc(block.after)}</p>
+        <div class="compare-label is-after">After</div>
+        <p style="font-size:0.94rem;">${esc(block.after)}</p>
       </div>
     </div>
     ${block.takeaway ? `<div class="glossary-analogy" style="margin-top:12px;"><strong>Takeaway:</strong> ${esc(block.takeaway)}</div>` : ''}
@@ -254,7 +254,7 @@ function renderComparisonTable(block) {
   const el = document.createElement('section');
   el.className = 'block-card';
   el.innerHTML = `
-    ${block.caption ? `<div class="eyebrow" style="margin-bottom:12px;">${esc(block.caption)}</div>` : ''}
+    ${block.caption ? `<h3 class="block-heading" style="margin-bottom:12px;">${esc(block.caption)}</h3>` : ''}
     <div class="table-wrap">
       <table class="medx-table">
         <thead>
@@ -275,9 +275,8 @@ function renderToolScorecard(block) {
   const el = document.createElement('section');
   el.className = 'block-card';
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:8px;">Tool Scorecard</div>
-    <h3 style="color:var(--text-heading); margin-bottom:12px;">${esc(block.toolName)}</h3>
-    <div style="display:grid; gap:10px; font-size:0.92rem;">
+    <h3 class="block-heading" style="margin-bottom:12px;">${esc(block.toolName)}</h3>
+    <div style="display:grid; gap:10px; font-size:0.94rem;">
       <div><strong>Best for:</strong> ${esc(block.bestFor)}</div>
       <div><strong>Free tier:</strong> ${esc(block.freeTier)}</div>
       <div><strong>Best everyday use case:</strong> ${esc(block.bestUseCase)}</div>
@@ -291,14 +290,14 @@ function renderPromptFormula(block) {
   const el = document.createElement('section');
   el.className = 'block-card';
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:12px;">${esc(block.title || 'Prompt Framework')}</div>
+    <h3 class="block-heading" style="margin-bottom:14px;">${esc(block.title || 'Prompt framework')}</h3>
     <div style="display:flex; flex-direction:column; gap:10px;">
       ${(block.parts || [])
         .map(
           (p) => `
         <div class="compare-panel">
-          <div class="mono" style="font-size:0.72rem; color:var(--brand-coral); margin-bottom:3px;">${esc(p.tag)} · ${esc(p.label)}</div>
-          <p style="font-size:0.91rem;">${esc(p.example)}</p>
+          <div style="font-size:0.84rem; font-weight:600; color:var(--text); margin-bottom:4px;">${esc(p.label)}</div>
+          <p class="muted" style="font-size:0.93rem;">${esc(p.example)}</p>
         </div>
       `
         )
@@ -313,8 +312,8 @@ function renderCopyablePrompt(block, onToast) {
   el.className = 'block-prompt';
   el.innerHTML = `
     <div class="block-prompt-bar">
-      <span>${esc(block.title || 'Copyable Prompt')}</span>
-      <button type="button" class="btn-text" data-copy-prompt style="color:#7EE8DD; min-height:28px; font-size:0.76rem;">Copy prompt</button>
+      <span>${esc(block.title || 'Copyable prompt')}</span>
+      <button type="button" class="copy-code-btn" data-copy-prompt>Copy prompt</button>
     </div>
     <pre><code>${esc(block.prompt)}</code></pre>
   `;
@@ -333,8 +332,8 @@ function renderScenarioWalkthrough(block) {
   const el = document.createElement('section');
   el.className = 'block-card';
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:12px;">${esc(block.title || 'Walkthrough')}</div>
-    <ol style="padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:0.93rem;">
+    <h3 class="block-heading" style="margin-bottom:12px;">${esc(block.title || 'Walkthrough')}</h3>
+    <ol style="padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:0.95rem;">
       ${(block.steps || [])
         .map((s) => `<li><strong>${esc(s.step)}:</strong> ${esc(s.action)} <span class="muted">→ ${esc(s.result)}</span></li>`)
         .join('')}
@@ -347,8 +346,8 @@ function renderCallout(block) {
   const el = document.createElement('aside');
   el.className = block.variant === 'remember' ? 'block-johns-note' : 'block-card';
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:6px;">${esc(block.title || 'Remember this')}</div>
-    <p style="font-size:0.96rem; font-weight:500;">${esc(block.body)}</p>
+    <h3 class="block-heading" style="font-size:1.15rem; margin-bottom:6px;">${esc(block.title || 'Remember this')}</h3>
+    <p style="font-size:0.96rem;">${esc(block.body)}</p>
   `;
   return el;
 }
@@ -358,10 +357,10 @@ function renderJohnsNote(block) {
   el.className = 'block-johns-note';
   el.innerHTML = `
     <div class="johns-note-head">
-      <img src="assets/dr-john-afam.jpg" alt="Dr. John Afam" class="johns-note-avatar" width="28" height="28" />
-      <div class="eyebrow" style="color:var(--brand-blue);">${esc(block.title || "Dr. John's Note")}</div>
+      <img src="assets/dr-john-afam.jpg" alt="Dr. John Afam" class="johns-note-avatar" width="32" height="32" />
+      <div class="johns-note-title">${esc(block.title || 'Dr. John’s note')}</div>
     </div>
-    <p style="font-size:0.95rem;">${esc(block.body)}</p>
+    <p style="font-size:0.96rem;">${esc(block.body)}</p>
   `;
   return el;
 }
@@ -380,25 +379,22 @@ function renderInteractiveChecklist(block, state) {
 
   el.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px;">
-      <div>
-        <div class="eyebrow">Try It · Synced Tracker</div>
-        <h3 style="color:var(--text-heading); font-size:1.05rem; margin-top:4px;">${esc(block.title)}</h3>
-      </div>
-      <span class="mono muted" style="font-size:0.75rem;" data-checklist-counter></span>
+      <h3 class="block-heading" style="margin-bottom:0;">${esc(block.title)}</h3>
+      <span class="tabular muted" style="font-size:0.82rem;" data-checklist-counter></span>
     </div>
     <div style="display:flex; flex-direction:column; gap:16px;">
       ${(block.groups || [])
         .map(
           (group) => `
         <div>
-          <div class="mono muted" style="font-size:0.74rem; margin-bottom:6px;">${esc(group.label)}</div>
+          <div class="muted" style="font-size:0.84rem; font-weight:600; margin-bottom:6px;">${esc(group.label)}</div>
           <div class="checklist-items">
             ${(group.items || [])
               .map(
                 (item) => `
               <label class="checklist-item">
                 <input type="checkbox" data-tick-id="${esc(item.id)}" ${ticks[item.id] ? 'checked' : ''} />
-                <span style="font-size:0.92rem;">${esc(item.text)}</span>
+                <span style="font-size:0.94rem;">${esc(item.text)}</span>
               </label>
             `
               )
@@ -429,9 +425,8 @@ function renderTryItBasic(block, state) {
   const ticks = state.trackerTicks || {};
 
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:6px;">Try It</div>
-    <h3 style="color:var(--text-heading); font-size:1.05rem; margin-bottom:6px;">${esc(block.title || 'Hands-on check')}</h3>
-    <p class="muted" style="font-size:0.92rem;">${esc(block.instruction || '')}</p>
+    <h3 class="block-heading">Try it: ${esc(block.title || 'Hands-on check')}</h3>
+    <p class="muted" style="font-size:0.94rem;">${esc(block.instruction || '')}</p>
     ${
       items.length
         ? `<div class="checklist-items">
@@ -470,9 +465,8 @@ function renderTryItDrill(block) {
   const paint = () => {
     if (idx >= items.length) {
       el.innerHTML = `
-        <div class="eyebrow" style="margin-bottom:6px;">Try It · Scenario Drill Complete</div>
-        <h3 style="color:var(--text-heading); margin-bottom:8px;">You scored ${score} of ${items.length}</h3>
-        <p class="muted" style="font-size:0.92rem; margin-bottom:14px;">Clean judgment comes from spotting when a quick prompt is enough and when a real workflow or build pays off.</p>
+        <h3 class="block-heading">Scenario drill complete: ${score} of ${items.length}</h3>
+        <p class="muted" style="font-size:0.94rem; margin-bottom:14px;">Clean judgment comes from spotting when a quick prompt is enough and when a real workflow or build pays off.</p>
         <button type="button" class="btn btn-outline" data-restart-drill>Run drill again</button>
       `;
       el.querySelector('[data-restart-drill]').addEventListener('click', () => {
@@ -489,11 +483,10 @@ function renderTryItDrill(block) {
 
     el.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px;">
-        <span class="eyebrow">Try It · Scenario Drill</span>
-        <span class="mono muted" style="font-size:0.74rem;">Scenario ${idx + 1} of ${items.length}</span>
+        <h3 class="block-heading" style="margin-bottom:0;">${esc(block.title)}</h3>
+        <span class="tabular muted" style="font-size:0.82rem;">Scenario ${idx + 1} of ${items.length}</span>
       </div>
-      <h3 style="color:var(--text-heading); font-size:1.05rem; margin-bottom:4px;">${esc(block.title)}</h3>
-      <p class="muted" style="font-size:0.89rem; margin-bottom:14px;">${esc(block.instruction)}</p>
+      <p class="muted" style="font-size:0.92rem; margin-bottom:14px;">${esc(block.instruction)}</p>
       <div class="compare-panel" style="margin-bottom:12px;">
         <p style="font-size:0.96rem; font-weight:600;">${esc(cur.scenario)}</p>
       </div>
@@ -557,16 +550,15 @@ function renderTryItBuilder(block, onToast) {
     (block.template || '').replace(/\{\{(\w+)\}\}/g, (_, k) => values[k] || `[${k}]`);
 
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:6px;">Try It · Live Builder</div>
-    <h3 style="color:var(--text-heading); font-size:1.05rem; margin-bottom:4px;">${esc(block.title)}</h3>
-    <p class="muted" style="font-size:0.9rem; margin-bottom:14px;">${esc(block.instruction)}</p>
-    <div style="display:grid; gap:10px; margin-bottom:14px;">
+    <h3 class="block-heading">${esc(block.title)}</h3>
+    <p class="muted" style="font-size:0.93rem; margin-bottom:14px;">${esc(block.instruction)}</p>
+    <div style="display:grid; gap:12px; margin-bottom:16px;">
       ${(block.fields || [])
         .map(
           (f) => `
-        <label style="display:flex; flex-direction:column; gap:4px; font-size:0.84rem; font-weight:600;">
-          <span>${esc(f.label)}</span>
-          <input type="text" class="search-input" style="min-height:40px; padding:8px 12px;" data-builder-key="${esc(f.key)}" placeholder="${esc(f.placeholder || '')}" value="${esc(f.defaultValue || '')}" />
+        <label class="form-field">
+          <span class="form-label">${esc(f.label)}</span>
+          <input type="text" class="search-input" style="min-height:44px; padding:8px 12px;" data-builder-key="${esc(f.key)}" placeholder="${esc(f.placeholder || '')}" value="${esc(f.defaultValue || '')}" />
         </label>
       `
         )
@@ -574,8 +566,8 @@ function renderTryItBuilder(block, onToast) {
     </div>
     <div class="block-prompt">
       <div class="block-prompt-bar">
-        <span>Live Output</span>
-        <button type="button" class="btn-text" data-copy-built style="color:#7EE8DD; min-height:28px; font-size:0.76rem;">Copy it</button>
+        <span>Live output</span>
+        <button type="button" class="copy-code-btn" data-copy-built>Copy output</button>
       </div>
       <pre><code data-builder-output>${esc(assemble())}</code></pre>
     </div>
@@ -623,9 +615,8 @@ function renderTryItPicker(block) {
   };
 
   el.innerHTML = `
-    <div class="eyebrow" style="margin-bottom:6px;">Try It · Quick Picker</div>
-    <h3 style="color:var(--text-heading); font-size:1.05rem; margin-bottom:4px;">${esc(block.title)}</h3>
-    <p class="muted" style="font-size:0.9rem; margin-bottom:14px;">${esc(block.instruction)}</p>
+    <h3 class="block-heading">${esc(block.title)}</h3>
+    <p class="muted" style="font-size:0.93rem; margin-bottom:14px;">${esc(block.instruction)}</p>
     <div style="display:flex; flex-direction:column; gap:14px;">
       ${(block.questions || [])
         .map(
@@ -674,18 +665,18 @@ function renderTryItFlashcards(block) {
     if (!item) return;
 
     el.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
-        <span class="eyebrow">${esc(block.title || 'Try It · Flashcards')}</span>
-        <span class="mono muted" style="font-size:0.74rem;">Card ${idx + 1} of ${ids.length} · ${known.size} known</span>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;">
+        <h3 class="block-heading" style="margin-bottom:0;">${esc(block.title || 'Vocabulary flashcards')}</h3>
+        <span class="tabular muted" style="font-size:0.82rem;">Card ${idx + 1} of ${ids.length} (${known.size} known)</span>
       </div>
       <button type="button" class="compare-panel" data-flip-card style="width:100%; text-align:left; cursor:pointer; padding:20px;">
-        <div class="mono muted" style="font-size:0.72rem; margin-bottom:6px;">${flipped ? 'Plain-English Definition' : 'What does this mean? (Tap to flip)'}</div>
-        <div style="font-size:${flipped ? '0.96rem' : '1.22rem'}; font-weight:${flipped ? '500' : '800'}; color:var(--text-heading);">
+        <div class="muted" style="font-size:0.8rem; margin-bottom:6px;">${flipped ? 'Plain-English definition' : 'What does this mean? Tap to flip'}</div>
+        <div style="font-family:${flipped ? 'var(--font-sans)' : 'var(--font-display)'}; font-size:${flipped ? '0.98rem' : '1.35rem'}; font-weight:${flipped ? '400' : '600'}; color:var(--text);">
           ${flipped ? esc(item.shortDef) : esc(item.term)}
         </div>
-        ${flipped ? `<div class="muted" style="font-size:0.86rem; margin-top:8px;">Analogy: ${esc(item.analogy)}</div>` : ''}
+        ${flipped ? `<div class="muted" style="font-size:0.88rem; margin-top:10px;">Analogy: ${esc(item.analogy)}</div>` : ''}
       </button>
-      <div class="hero-cta-row" style="margin-top:12px;">
+      <div class="hero-cta-row" style="margin-top:14px;">
         <button type="button" class="btn btn-outline" data-mark-practice>Practice again</button>
         <button type="button" class="btn btn-primary" data-mark-known>I know this →</button>
       </div>
@@ -756,14 +747,11 @@ function renderQuizAndFooter(lesson, { state, completed, onQuizPassed, onNavigat
 
     container.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
-        <div>
-          <div class="eyebrow">Quick Check</div>
-          <h2 style="font-size:1.22rem; color:var(--text-heading); margin-top:4px;">Check your understanding</h2>
-        </div>
-        <span class="mono muted" style="font-size:0.76rem;">Pass bar: ${passScore} of ${questions.length}</span>
+        <h2 style="font-size:1.4rem;">Check your understanding</h2>
+        <span class="tabular muted" style="font-size:0.84rem;">Pass bar: ${passScore} of ${questions.length}</span>
       </div>
-      <p class="muted" style="font-size:0.9rem; margin-bottom:14px;">
-        ${completed && answeredCount === 0 ? 'You already passed this check. You can continue below or retake it anytime.' : 'Answer all questions to unlock the next lesson. Every answer shows an instant explanation.'}
+      <p class="muted" style="font-size:0.93rem; margin-bottom:14px;">
+        ${completed && answeredCount === 0 ? 'You already passed this check. Continue below or retake it anytime.' : 'Answer all questions to move to the next lesson. Every answer shows an instant explanation.'}
       </p>
 
       <div>
@@ -812,7 +800,7 @@ function renderQuizAndFooter(lesson, { state, completed, onQuizPassed, onNavigat
           : ''
       }
 
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:22px; padding-top:16px; border-top:1px solid var(--border-color);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:24px; padding-top:18px; border-top:1px solid var(--line);">
         ${prevId ? `<button type="button" class="btn btn-outline" data-go-lesson="${prevId}">← Previous lesson</button>` : '<span></span>'}
         <button type="button" class="btn btn-primary" data-continue-next ${passedNow ? '' : 'disabled'}>
           ${passedNow ? (nextId ? 'Complete and continue →' : 'Go to Graduation & Certificate →') : 'Answer the quick check to finish'}
