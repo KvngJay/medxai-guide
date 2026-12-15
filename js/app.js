@@ -62,6 +62,24 @@ let glossaryQuery = '';
 let glossaryCategory = 'all';
 let currentUpgradeHardLocked = false;
 
+function escHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeHttpsUrl(url = '') {
+  try {
+    const u = new URL(String(url));
+    return u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function showToast(message) {
   const region = document.getElementById('toastRegion');
   if (!region) return;
@@ -332,7 +350,8 @@ function renderStatsAndAccount(state) {
 
   if (!state.isAnonymous) {
     subtitle.textContent = `${state.displayName}${state.email ? ` (${state.email})` : ''} — synced`;
-    if (state.promptBook?.url) {
+    const safeBookUrl = safeHttpsUrl(state.promptBook?.url);
+    if (safeBookUrl) {
       promptSlot.classList.add('unlocked');
       promptSlot.innerHTML = `
         <span class="sidebar-resource-left">
@@ -340,14 +359,14 @@ function renderStatsAndAccount(state) {
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
           </svg>
-          <span>${state.promptBook.title || '600+ AI Prompt Book'}</span>
+          <span>${escHtml(state.promptBook.title || '600+ AI Prompt Book')}</span>
         </span>
         <span class="sidebar-resource-tag">Open →</span>
       `;
-      promptSlot.onclick = () => window.open(state.promptBook.url, '_blank', 'noopener,noreferrer');
+      promptSlot.onclick = () => window.open(safeBookUrl, '_blank', 'noopener,noreferrer');
 
       accountDesc.textContent = `Signed in as ${state.displayName}${state.email ? ` (${state.email})` : ''}. Your progress syncs across devices and your 600+ AI Prompt Book is ready.`;
-      accountActions.innerHTML = `<a class="btn btn-primary" href="${state.promptBook.url}" target="_blank" rel="noopener noreferrer">Open 600+ AI Prompt Book →</a>`;
+      accountActions.innerHTML = `<a class="btn btn-primary" href="${escHtml(safeBookUrl)}" target="_blank" rel="noopener noreferrer">Open 600+ AI Prompt Book →</a>`;
     } else {
       promptSlot.classList.add('unlocked');
       promptSlot.innerHTML = `
@@ -471,8 +490,8 @@ async function loadHallOfFame(mode = 'all-time') {
       return `
         <div class="leaderboard-row ${isMe ? 'is-me' : ''}">
           <span class="tabular accent-text" style="min-width:34px; font-weight:700;">#${rank}</span>
-          <span style="flex:1; font-weight:600;">${entry.displayName || 'Learner'}${isMe ? ' (You)' : ''}</span>
-          <span class="tabular" style="font-weight:700;">${xpVal} XP</span>
+          <span style="flex:1; font-weight:600;">${escHtml(entry.displayName || 'Learner')}${isMe ? ' (You)' : ''}</span>
+          <span class="tabular" style="font-weight:700;">${Number(xpVal) || 0} XP</span>
         </div>
       `;
     })

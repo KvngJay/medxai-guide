@@ -604,7 +604,11 @@ export function renderGlossaryDirectory({ query = '', category = 'all', onJumpTo
     .sort(([, a], [, b]) => a.term.localeCompare(b.term));
 
   if (entries.length === 0) {
-    container.innerHTML = `<div class="empty-state">No matching AI terms found for "${query.replace(/</g, '&lt;')}".</div>`;
+    container.innerHTML = '';
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = `No matching AI terms found for "${query}".`;
+    container.appendChild(empty);
     return;
   }
 
