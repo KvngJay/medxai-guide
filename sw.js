@@ -5,7 +5,7 @@
  * to the cached 44-lesson shell when offline.
  */
 
-const CACHE_NAME = 'medxai-guide-shell-v16';
+const CACHE_NAME = 'medxai-guide-shell-v17';
 const SHELL_ASSETS = [
   './',
   './index.html',

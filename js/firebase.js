@@ -336,20 +336,40 @@ export async function fetchProtectedPromptBook() {
   }
 }
 
+function formatAuthError(err, providerLabel = 'Sign-in') {
+  const code = err?.code || '';
+  if (code === 'auth/unauthorized-domain') {
+    return `Add "${window.location.hostname}" under Firebase Console → Authentication → Settings → Authorized domains, then try again.`;
+  }
+  if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+    return `${providerLabel} needs to be enabled in Firebase Console → Authentication → Sign-in method.`;
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Your browser blocked the sign-in window. Please allow popups for this site and tap again.';
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'Sign-in was closed before finishing. Tap the button to try again.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error reaching Firebase Auth. Check your internet connection and try again.';
+  }
+  return err?.message || `Could not complete ${providerLabel.toLowerCase()} right now.`;
+}
+
 /**
- * 1-click Google Sign-In (zero password) preserving guest UID + progress.
+ * 1-click Google Sign-In (zero password) preserving guest UID + local/cloud progress.
+ * Works whether or not silent anonymous auth settled beforehand.
  */
 export async function upgradeAccountWithGoogle(currentSnapshot) {
-  if (!ensureInit() || !auth.currentUser) {
-    throw new Error('Could not connect to Firebase Auth. Check your connection and try again.');
+  if (!ensureInit() || !auth) {
+    throw new Error('Could not initialize Firebase Auth. Refresh the page and try again.');
   }
 
   const provider = new GoogleAuthProvider();
   let user = auth.currentUser;
-  let restoredExisting = false;
 
   try {
-    if (user.isAnonymous) {
+    if (user && user.isAnonymous) {
       const result = await linkWithPopup(user, provider);
       user = result.user;
     } else {
@@ -357,55 +377,66 @@ export async function upgradeAccountWithGoogle(currentSnapshot) {
       user = result.user;
     }
   } catch (err) {
-    if (err.code === 'auth/credential-already-in-use' || err.code === 'auth/email-already-in-use') {
-      const result = await signInWithPopup(auth, provider);
-      user = result.user;
-      restoredExisting = true;
+    if (
+      err.code === 'auth/credential-already-in-use' ||
+      err.code === 'auth/email-already-in-use' ||
+      err.code === 'auth/provider-already-linked'
+    ) {
+      try {
+        const result = await signInWithPopup(auth, provider);
+        user = result.user;
+      } catch (retryErr) {
+        throw new Error(formatAuthError(retryErr, 'Google Sign-In'));
+      }
     } else {
-      throw err;
+      throw new Error(formatAuthError(err, 'Google Sign-In'));
     }
   }
 
   const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'MedXAI Learner');
+  const existingProfile = await hydrateOrCreateUserDoc(user).catch(() => ({}));
+  const mergeIds = (a = [], b = []) => Array.from(new Set([...a, ...b])).sort((x, y) => x - y);
+
+  const mergedCompleted = mergeIds(existingProfile.completedLessons, currentSnapshot?.completedLessons);
+  const mergedOptional = mergeIds(existingProfile.optionalCompleted, currentSnapshot?.optionalCompleted);
+  const mergedXp = Math.max(existingProfile.xp || 0, currentSnapshot?.xp || 0);
+  const mergedWeeklyXp = Math.max(existingProfile.weeklyXp || 0, currentSnapshot?.weeklyXp || 0);
+  const mergedStreak = Math.max(existingProfile.streakDays || 1, currentSnapshot?.streakDays || 1);
+
   const upgradeData = {
     displayName,
     email: user.email || '',
     isAnonymous: false,
     promptBookUnlocked: true,
+    xp: mergedXp,
+    weeklyXp: mergedWeeklyXp,
+    weekKey: currentISOWeekKey(),
+    streakDays: mergedStreak,
+    completedLessons: mergedCompleted,
+    optionalCompleted: mergedOptional,
+    trackerTicks: { ...(currentSnapshot?.trackerTicks || {}), ...(existingProfile.trackerTicks || {}) },
+    quizScores: { ...(currentSnapshot?.quizScores || {}), ...(existingProfile.quizScores || {}) },
     upgradedAt: serverTimestamp()
   };
 
-  if (!restoredExisting && currentSnapshot) {
-    Object.assign(upgradeData, {
-      xp: currentSnapshot.xp || 0,
-      weeklyXp: currentSnapshot.weeklyXp || 0,
-      weekKey: currentISOWeekKey(),
-      streakDays: currentSnapshot.streakDays || 1,
-      completedLessons: currentSnapshot.completedLessons || [],
-      optionalCompleted: currentSnapshot.optionalCompleted || [],
-      trackerTicks: currentSnapshot.trackerTicks || {},
-      quizScores: currentSnapshot.quizScores || {}
-    });
-  }
-
-  await setDoc(doc(db, 'users', user.uid), upgradeData, { merge: true });
-  const profile = await hydrateOrCreateUserDoc(user);
+  await setDoc(doc(db, 'users', user.uid), upgradeData, { merge: true }).catch(() => {});
+  const profile = { ...existingProfile, ...upgradeData };
 
   await setDoc(
     doc(db, 'hallOfFame', user.uid),
     {
       displayName: profile.displayName || displayName,
-      xp: profile.xp || 0,
-      weeklyXp: profile.weeklyXp || 0,
+      xp: mergedXp,
+      weeklyXp: mergedWeeklyXp,
       weekKey: currentISOWeekKey(),
-      completedCount: (profile.completedLessons?.length || 0) + (profile.optionalCompleted?.length || 0),
+      completedCount: mergedCompleted.length + mergedOptional.length,
       updatedAt: serverTimestamp()
     },
     { merge: true }
-  );
+  ).catch(() => {});
 
   const promptBook = await fetchProtectedPromptBook();
-  return { user, profile, promptBook, restoredExisting };
+  return { user, profile, promptBook };
 }
 
 /**
@@ -432,7 +463,7 @@ export async function sendPasswordlessEmailLink({ displayName, email }) {
         'Email link sign-in needs to be enabled in Firebase Console (Authentication → Email/Password → Email link). You can use "Continue with Google" for instant 1-click access right now.'
       );
     }
-    throw err;
+    throw new Error(formatAuthError(err, 'Email link sign-in'));
   }
 
   localStorage.setItem(PENDING_LINK_EMAIL_KEY, cleanEmail);
