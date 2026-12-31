@@ -23,7 +23,7 @@ export const COMMUNITY_LINKS = {
 export const CERT_CONFIG = {
   name: "Practical AI and Building Fundamentals",
   organizationName: "MedXAI",
-  verifyBaseUrl: "https://kvngjay.github.io/medxai-guide/"
+  verifyBaseUrl: "https://medxai-guide.vercel.app/"
 };
 
 export const APP_META = {
